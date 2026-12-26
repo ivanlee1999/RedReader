@@ -24,6 +24,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ClipDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
@@ -38,11 +39,13 @@ import android.webkit.WebViewClient
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -58,6 +61,14 @@ class EinkWebActivity : ComponentActivity() {
 	private val address by lazy { label(R.string.web_address_hint) { openDialog() } }
 	private val status by lazy { label(R.string.web_wait) }
 	private val footer by lazy { LinearLayout(this) }
+	private val progress by lazy {
+		ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+			isIndeterminate = false
+			progressDrawable = ClipDrawable(Color.BLACK.toDrawable(), Gravity.START, ClipDrawable.HORIZONTAL)
+			setBackgroundColor(Color.LTGRAY)
+			importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+		}
+	}
 	private val mode by lazy { label(R.string.web_scroll) { switchMode() } }
 	private var pages = true
 	private var generation = 0
@@ -110,10 +121,17 @@ class EinkWebActivity : ComponentActivity() {
 		}
 		val bar = LinearLayout(this)
 		address.contentDescription = getString(R.string.web_address)
+		address.setTypeface(Typeface.SERIF, Typeface.BOLD)
+		address.textSize = 20f
+		status.setTypeface(Typeface.SERIF, Typeface.NORMAL)
+		status.textSize = 17f
 		address.gravity = Gravity.START or Gravity.CENTER_VERTICAL
 		address.setPadding(dp(16), 0, 0, 0)
 		bar.addView(address, stretch())
-		bar.addView(label(R.string.web_reload) { browser.reload() }, dp(76), -1)
+		bar.addView(label(R.string.web_reload_icon) { browser.reload() }.apply {
+			contentDescription = getString(R.string.web_reload)
+			textSize = 24f
+		}, dp(48), -1)
 		bar.addView(mode, dp(70), -1)
 		bar.addView(label(R.string.web_type) { settingsDialog() }.apply {
 			contentDescription = getString(R.string.web_settings)
@@ -126,8 +144,8 @@ class EinkWebActivity : ComponentActivity() {
 		root.addView(bar, -1, dp(48))
 		root.addView(View(this).apply { setBackgroundColor(Color.BLACK) }, -1, dp(2))
 		root.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
-		root.addView(View(this).apply { setBackgroundColor(Color.BLACK) }, -1, dp(1))
-		root.addView(footer, -1, dp(52))
+		root.addView(progress, -1, dp(2))
+		root.addView(footer, -1, dp(48))
 		root.isFocusableInTouchMode = true
 		if (android.os.Build.VERSION.SDK_INT >= 26) root.defaultFocusHighlightEnabled = false
 		setContentView(root)
@@ -165,6 +183,7 @@ class EinkWebActivity : ComponentActivity() {
 			allowFileAccess = false
 			allowContentAccess = false
 			mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+			mediaPlaybackRequiresUserGesture = true
 			domStorageEnabled = true
 			javaScriptEnabled = true
 			textZoom = prefs.getInt("zoom", 100)
@@ -189,6 +208,7 @@ class EinkWebActivity : ComponentActivity() {
 					status.setText(R.string.web_failed)
 					return
 				}
+				progress.progress = 0
 				status.setText(R.string.web_wait)
 			}
 
@@ -196,8 +216,10 @@ class EinkWebActivity : ComponentActivity() {
 				back.isEnabled = view.canGoBack()
 				val uri = url.toUri()
 				if (!trusted(uri)) return
-				address.text = if (uri.pathSegments.firstOrNull() == "r")
+				val name = if (uri.pathSegments.firstOrNull() == "r")
 					uri.pathSegments.take(2).joinToString("/") else uri.host
+				address.text = getString(R.string.web_location, name)
+				address.contentDescription = getString(R.string.web_location_description, name)
 				scheduleRefresh()
 			}
 
@@ -254,6 +276,8 @@ class EinkWebActivity : ComponentActivity() {
 			if (page in 1..count) {
 				positions[url] = page - 1
 				status.text = getString(R.string.web_page, page, count)
+				progress.max = count
+				progress.progress = page
 			} else {
 				switchMode()
 				Toast.makeText(this, R.string.web_fallback, Toast.LENGTH_SHORT).show()
@@ -265,6 +289,7 @@ class EinkWebActivity : ComponentActivity() {
 		pages = !pages
 		keys.reset()
 		footer.visibility = if (pages) View.VISIBLE else View.GONE
+		progress.visibility = footer.visibility
 		mode.setText(if (pages) R.string.web_scroll else R.string.web_pages)
 		turn(0)
 	}

@@ -22,4 +22,7 @@
 	<string name="web_smaller">−</string>
 	<string name="web_larger">+</string>
 	<string name="web_fallback">This page needs scrolling</string>
+	<string name="web_reload_icon" translatable="false">↻</string>
+	<string name="web_location">%1$s  ▾</string>
+	<string name="web_location_description">%1$s. Open a subreddit or Reddit URL</string>
 </resources>
