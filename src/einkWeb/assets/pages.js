@@ -34,6 +34,7 @@
     window.rrPage = (step, enabled, resume) => {
         const root = document.body;
         if (!enabled) {
+            root.scrollLeft = 0;
             sheet.remove();
             return [0, 0];
         }
@@ -48,9 +49,11 @@
             return [0, 0];
         }
         const count = Math.max(1, Math.round(root.scrollWidth / width));
-        page = Math.max(0, Math.min(count - 1, (resume ?? page) + step));
+        page = Math.max(0, Math.min(count - 1, (resume == null ? page : resume) + step));
         root.scrollLeft = page * width;
-        if (Math.abs(root.scrollLeft - page * width) > 1 || root.scrollHeight > root.clientHeight + 1) {
+        // A sidebar or floating panel can extend vertically past the columns on tablets.
+        const stalled = count === 1 && root.scrollHeight > root.clientHeight + 1;
+        if (stalled || Math.abs(root.scrollLeft - page * width) > 1) {
             sheet.remove();
             return [0, 0];
         }

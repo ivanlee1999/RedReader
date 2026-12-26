@@ -201,6 +201,13 @@ class EinkWebActivity : ComponentActivity() {
 				scheduleRefresh()
 			}
 
+			override fun onPageCommitVisible(view: WebView, url: String) {
+				if (view.url == url && trusted(url.toUri())) {
+					ready = true
+					scheduleRefresh()
+				}
+			}
+
 			override fun onPageFinished(view: WebView, url: String) {
 				if (view.url != url || !trusted(url.toUri())) return
 				back.isEnabled = view.canGoBack()
@@ -315,6 +322,13 @@ class EinkWebActivity : ComponentActivity() {
 				browser.settings.textZoom = zoom
 				scheduleRefresh()
 			}.show()
+	}
+
+	override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+		val handled = super.dispatchTouchEvent(event)
+		// Expanding a reply changes the number of columns without resizing the WebView.
+		if (pages && event.actionMasked == android.view.MotionEvent.ACTION_UP) scheduleRefresh()
+		return handled
 	}
 
 	override fun onSaveInstanceState(outState: Bundle) {
