@@ -101,6 +101,13 @@ android {
 			matchingFallbacks += "debug"
 		}
 
+		create("einkWeb") {
+			initWith(getByName("debug"))
+			applicationIdSuffix = ".einkweb"
+			versionNameSuffix = "-eink-web"
+			matchingFallbacks += "debug"
+		}
+
 		getByName("release") {
 			isMinifyEnabled = true
 			isShrinkResources = false

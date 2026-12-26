@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+		xmlns:tools="http://schemas.android.com/tools">
+
+	<uses-permission tools:node="removeAll" />
+	<uses-permission android:name="android.permission.INTERNET" />
+	<application
+			tools:node="replace"
+			android:allowBackup="false"
+			android:fullBackupContent="false"
+			android:dataExtractionRules="@xml/data_extraction_rules"
+			android:usesCleartextTraffic="false"
+			tools:targetApi="m"
+			android:icon="@mipmap/icon"
+			android:label="@string/web_app_name"
+			android:theme="@android:style/Theme.Material.Light.NoActionBar">
+		<activity android:name=".einkweb.EinkWebActivity" android:exported="true">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity>
+	</application>
+</manifest>

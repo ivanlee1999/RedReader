@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="web_app_name">RedReader E-Ink Web</string>
+	<string name="web_address">Open a subreddit or Reddit URL</string>
+	<string name="web_address_hint">r/Onyx_Boox</string>
+	<string name="web_invalid">Enter a subreddit or an HTTPS Reddit link</string>
+	<string name="web_go">Open</string>
+	<string name="web_previous">‹ Previous</string>
+	<string name="web_next">Next ›</string>
+	<string name="web_page">Page %1$d of %2$d</string>
+	<string name="web_wait">Loading…</string>
+	<string name="web_scroll">Scroll</string>
+	<string name="web_pages">Pages</string>
+	<string name="web_reload">Reload</string>
+	<string name="web_settings">Reading settings</string>
+	<string name="web_type">Aa</string>
+	<string name="web_volume">Turn pages with volume keys</string>
+	<string name="web_reverse">Reverse button direction</string>
+	<string name="web_size">Text size · %1$d%%</string>
+	<string name="web_external">Open external link in your browser?</string>
+	<string name="web_failed">Page unavailable</string>
+	<string name="web_smaller">−</string>
+	<string name="web_larger">+</string>
+	<string name="web_fallback">This page needs scrolling</string>
+</resources>
