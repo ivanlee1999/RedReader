@@ -17,12 +17,15 @@
 
 package org.quantumbadger.redreader.receivers;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.sqlite.SQLiteDatabaseCorruptException;
 import android.graphics.Color;
 import android.os.Build;
@@ -31,6 +34,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 import org.quantumbadger.redreader.R;
 import org.quantumbadger.redreader.account.RedditAccount;
@@ -257,10 +261,18 @@ public class NewMessageChecker extends BroadcastReceiver {
 
 	private static final AtomicBoolean sChannelCreated = new AtomicBoolean(false);
 
+	// Offline builds omit this permission. Never post without the grant on Android 13+.
+	@SuppressLint("NotificationPermission")
 	public static void createNotification(
 			final String title,
 			final String text,
 			final Context context) {
+		if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+				&& ContextCompat.checkSelfPermission(
+						context, Manifest.permission.POST_NOTIFICATIONS)
+				!= PackageManager.PERMISSION_GRANTED) {
+			return;
+		}
 
 		final NotificationManager nm = (NotificationManager)context.getSystemService(
 				Context.NOTIFICATION_SERVICE);

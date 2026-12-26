@@ -17,11 +17,14 @@
 
 package org.quantumbadger.redreader.common
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.ConnectivityManager
@@ -39,6 +42,7 @@ import android.view.WindowManager.BadTokenException
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -373,24 +377,38 @@ object General {
 		}
 	}
 
-    @Suppress("DEPRECATION")
+	// The offline manifest omits network state. Check the grant before using the API.
+	@SuppressLint("MissingPermission")
+	@Suppress("DEPRECATION")
 	@JvmStatic
 	fun isConnectionWifi(context: Context): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val info = cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI)
-        return (info != null
-                && info.detailedState == NetworkInfo.DetailedState.CONNECTED)
-    }
+		if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_NETWORK_STATE)
+			!= PackageManager.PERMISSION_GRANTED
+		) {
+			return false
+		}
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+		val info = cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI)
+		return (info != null
+				&& info.detailedState == NetworkInfo.DetailedState.CONNECTED)
+	}
 
-    @Suppress("DEPRECATION")
+	// The offline manifest omits network state. Check the grant before using the API.
+	@SuppressLint("MissingPermission")
+	@Suppress("DEPRECATION")
 	@JvmStatic
 	fun isNetworkConnected(context: Context): Boolean {
-        val cm = context.getSystemService(
-            Context.CONNECTIVITY_SERVICE
-        ) as ConnectivityManager
-        val activeNetworkInfo = cm.activeNetworkInfo
-        return activeNetworkInfo != null && activeNetworkInfo.isConnected
-    }
+		if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_NETWORK_STATE)
+			!= PackageManager.PERMISSION_GRANTED
+		) {
+			return false
+		}
+		val cm = context.getSystemService(
+			Context.CONNECTIVITY_SERVICE
+		) as ConnectivityManager
+		val activeNetworkInfo = cm.activeNetworkInfo
+		return activeNetworkInfo != null && activeNetworkInfo.isConnected
+	}
 
     @JvmStatic
 	fun getGeneralErrorForFailure(

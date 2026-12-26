@@ -94,6 +94,13 @@ android {
 	}
 
 	buildTypes {
+		create("einkDemo") {
+			initWith(getByName("debug"))
+			applicationIdSuffix = ".einkdemo"
+			versionNameSuffix = "-eink-demo"
+			matchingFallbacks += "debug"
+		}
+
 		getByName("release") {
 			isMinifyEnabled = true
 			isShrinkResources = false
