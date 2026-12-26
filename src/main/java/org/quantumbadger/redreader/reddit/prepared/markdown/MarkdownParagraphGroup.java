@@ -19,6 +19,7 @@ package org.quantumbadger.redreader.reddit.prepared.markdown;
 
 import android.graphics.Color;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.UnderlineSpan;
 import android.view.View;
@@ -38,6 +39,22 @@ public final class MarkdownParagraphGroup {
 
 	public MarkdownParagraphGroup(final MarkdownParagraph[] paragraphs) {
 		this.paragraphs = paragraphs;
+	}
+
+	/** Inline formatting for readers that lay out their own lines instead of inflating views. */
+	public Spanned inlineText() {
+		final SpannableStringBuilder text = new SpannableStringBuilder();
+		for(final MarkdownParagraph paragraph : paragraphs) {
+			if(text.length() > 0) {
+				text.append("\n\n");
+			}
+			if(paragraph.spanned != null) {
+				text.append(paragraph.spanned);
+			} else if(paragraph.raw != null) {
+				text.append(paragraph.raw.toString());
+			}
+		}
+		return new SpannableString(text);
 	}
 
 	public ViewGroup buildView(
