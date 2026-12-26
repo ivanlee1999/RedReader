@@ -1,0 +1,11 @@
+<resources>
+	<string name="eink_page">Page %1$d / %2$d</string>
+	<string name="eink_font_size">%1$d sp</string>
+	<string name="eink_feed">Read feed on e-ink</string>
+	<string name="eink_thread">Read thread on e-ink</string>
+	<string name="eink_loaded_feed">Loaded posts</string>
+	<string name="eink_empty">No posts loaded yet</string>
+	<string name="eink_close">Close</string>
+	<string name="eink_settings">Reading settings</string>
+	<string name="eink_loading">Preparing pages…</string>
+</resources>

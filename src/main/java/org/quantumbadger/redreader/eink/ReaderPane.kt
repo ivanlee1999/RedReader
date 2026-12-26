@@ -37,6 +37,12 @@ import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.text.scale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.quantumbadger.redreader.R
 import org.quantumbadger.redreader.reddit.prepared.markdown.MarkdownParser
 
@@ -59,6 +65,8 @@ internal class ReaderPane(
 	private val thread: Discussion?,
 	private val fontSize: Int,
 	private val selected: String?,
+	private val feed: List<Discussion>,
+	private val persist: Boolean = false,
 	private val open: (String) -> Unit
 ) : LinearLayout(context) {
 	private val store = context.getSharedPreferences("reading", Context.MODE_PRIVATE)
@@ -71,6 +79,8 @@ internal class ReaderPane(
 	private val counter = context.label("", 15f)
 	private var pages = emptyList<Page>()
 	private var index = 0
+	private var measuring: Job? = null
+	var position: Anchor? = null
 	private val drawing = Paint(Paint.ANTI_ALIAS_FLAG)
 
 	init {
@@ -91,26 +101,40 @@ internal class ReaderPane(
 	private fun reflow() {
 		val width = body.width - 2 * margin
 		val height = body.height - 2 * margin
-		if (width <= 0 || height <= 0) return
-		val anchor = store.getString("$key.id", null)?.let {
+		if (!isAttachedToWindow || width <= 0 || height <= 0) return
+		val anchor = if (!persist) position else store.getString("$key.id", null)?.let {
 			Anchor(it, store.getInt("$key.offset", 0))
 		}
-		pages = paginate(blocks(width), height, gap, thread == null)
-		index = pages.pageFor(anchor)
-		showPage()
+		measuring?.cancel()
+		pages = emptyList()
+		body.removeAllViews()
+		counter.setText(R.string.eink_loading)
+		measuring = CoroutineScope(Dispatchers.Main.immediate).launch {
+			pages = withContext(Dispatchers.Default) {
+				paginate(blocks(width), height, gap, thread == null)
+			}
+			index = pages.pageFor(anchor)
+			if (pages.isNotEmpty()) showPage()
+		}
+	}
+
+	override fun onDetachedFromWindow() {
+		measuring?.cancel()
+		super.onDetachedFromWindow()
 	}
 
 	@Suppress("DEPRECATION") // StaticLayout.Builder requires API 23.
-	private fun blocks(width: Int): List<Block> {
+	private fun CoroutineScope.blocks(width: Int): List<Block> {
 		val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
 			typeface = Typeface.SERIF
 			color = Color.BLACK
 			textSize = TypedValue.applyDimension(
 				TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat(), resources.displayMetrics)
 		}
-		val rows = if (thread == null) samples.map { it.post } else listOf(thread.post) + thread.replies
+		val rows = if (thread == null) feed.map { it.post } else listOf(thread.post) + thread.replies
 		return rows.mapIndexed { i, row ->
-			val topic = thread ?: samples[i]
+			ensureActive()
+			val topic = thread ?: feed[i]
 			val indent = minOf(context.dp(16 * row.depth), width / 4)
 			var bodyStart = 0
 			val text = buildSpannedString {
@@ -127,22 +151,28 @@ internal class ReaderPane(
 				inSpans(TypefaceSpan("sans-serif")) {
 					scale(.78f) {
 						bold { append("u/${row.author}") }
-						append("   ↑ ${row.score}")
+						row.score?.let { append("   ↑ $it") }
 						if (thread == null || i == 0) {
-							val count = topic.replies.size
+							val count = topic.replyCount
 							append("   ·   $count " + if (count == 1) "reply" else "replies")
 						}
 					}
 				}
-				if (thread != null) {
+				if (thread != null && row.text.isNotBlank()) {
 					append("\n")
 					bodyStart = length
-					append(MarkdownParser.parse(row.text.toCharArray()).inlineText())
+					val formatted = try {
+						MarkdownParser.parse(row.text.toCharArray()).inlineText()
+					} catch (_: RuntimeException) {
+						// Unsupported Markdown should not make the rest of a thread unreadable.
+						row.text
+					}
+					append(formatted)
 				}
 			}
 			val layout = StaticLayout(text, paint, width - indent, Layout.Alignment.ALIGN_NORMAL,
 				1.18f, 0f, true)
-			Block(if (thread == null) topic.id else "${topic.id}.$i", layout, indent, bodyStart)
+			Block(if (thread == null) topic.id else row.id ?: "${topic.id}.$i", layout, indent, bodyStart)
 		}
 	}
 
@@ -154,6 +184,8 @@ internal class ReaderPane(
 	}
 
 	private fun remember(slice: Slice) {
+		position = Anchor(slice.block.id, slice.startOffset)
+		if (!persist) return
 		store.edit {
 			putString("$key.id", slice.block.id)
 			putInt("$key.offset", slice.startOffset)

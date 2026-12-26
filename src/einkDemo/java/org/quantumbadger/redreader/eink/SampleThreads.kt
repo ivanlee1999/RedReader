@@ -17,11 +17,6 @@
 
 package org.quantumbadger.redreader.eink
 
-internal data class Reply(val author: String, val score: Int, val text: String, val depth: Int = 0)
-internal data class Discussion(
-	val id: String, val community: String, val title: String, val post: Reply, val replies: List<Reply>
-)
-
 // Entirely fictional. The renderer only needs an ordered snapshot of the visible replies.
 internal val samples = listOf(
 	Discussion("night", "ereaders", "What finally got you reading again?",

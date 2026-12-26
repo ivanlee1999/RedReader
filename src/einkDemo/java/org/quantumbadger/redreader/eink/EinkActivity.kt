@@ -17,20 +17,16 @@
 
 package org.quantumbadger.redreader.eink
 
-import android.app.AlertDialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
-import android.widget.CheckBox
 import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.core.content.edit
 import androidx.core.view.ViewCompat
-import org.quantumbadger.redreader.R
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
 
@@ -86,7 +82,7 @@ class EinkActivity : ComponentActivity() {
 			isSingleLine = true
 		}, LinearLayout.LayoutParams(0, -1, 1f))
 		bar.addView(label("OFFLINE DEMO", 11f).apply { letterSpacing = .08f }, -2, -1)
-		bar.addView(label("Aa", 21f) { settings() }.apply {
+		bar.addView(label("Aa", 21f) { readingSettings { show(active) } }.apply {
 			contentDescription = "Reading settings"
 			setTypeface(Typeface.SERIF, Typeface.BOLD)
 		}, dp(64), -1)
@@ -94,7 +90,7 @@ class EinkActivity : ComponentActivity() {
 		root.addView(View(this).apply { setBackgroundColor(Color.BLACK) }, -1, dp(2))
 		val panes = LinearLayout(this)
 		val size = prefs.getInt("size", 19)
-		fun pane(item: Discussion?) = ReaderPane(this, item, size, topic?.id) { id ->
+		fun pane(item: Discussion?) = ReaderPane(this, item, size, topic?.id, samples, persist = true) { id ->
 			show(samples.first { it.id == id })
 		}
 		if (wide) {
@@ -109,43 +105,6 @@ class EinkActivity : ComponentActivity() {
 		if (android.os.Build.VERSION.SDK_INT >= 26) root.defaultFocusHighlightEnabled = false
 		setContentView(root)
 		root.requestFocus()
-	}
-
-	private fun settings() {
-		val panel = LinearLayout(this).apply {
-			orientation = LinearLayout.VERTICAL
-			setPadding(dp(20), dp(10), dp(20), dp(4))
-		}
-		var size = prefs.getInt("size", 19)
-		val value = label(getString(R.string.eink_font_size, size), 17f)
-		val row = LinearLayout(this)
-		fun adjust(delta: Int) {
-			size = (size + delta).coerceIn(15, 29)
-			value.text = getString(R.string.eink_font_size, size)
-		}
-		row.addView(label("A−", 20f) { adjust(-2) }, dp(64), -1)
-		row.addView(value, LinearLayout.LayoutParams(0, -1, 1f))
-		row.addView(label("A+", 20f) { adjust(2) }, dp(64), -1)
-		panel.addView(row, -1, dp(52))
-		fun option(title: String, key: String, initial: Boolean) = CheckBox(this).apply {
-			text = title
-			isChecked = prefs.getBoolean(key, initial)
-			panel.addView(this, -1, dp(52))
-		}
-		val volume = option("Turn pages with volume keys", "volume", true)
-		val reverse = option("Reverse button direction", "reverse", false)
-		AlertDialog.Builder(this)
-			.setTitle("Reading settings")
-			.setView(panel)
-			.setNegativeButton("Cancel", null)
-			.setPositiveButton("Apply") { _, _ ->
-				prefs.edit {
-					putInt("size", size)
-					putBoolean("volume", volume.isChecked)
-					putBoolean("reverse", reverse.isChecked)
-				}
-				show(active)
-			}.show()
 	}
 
 	private fun pageKey(event: KeyEvent) = keys.handle(event,
