@@ -853,6 +853,9 @@ public class MainActivity extends RefreshableActivity
 		if(commentListingFragment != null) {
 			commentListingFragment.onCreateOptionsMenu(menu);
 		}
+		if(postListingFragment != null) {
+			postListingFragment.onCreateOptionsMenu(menu);
+		}
 
 		return true;
 	}

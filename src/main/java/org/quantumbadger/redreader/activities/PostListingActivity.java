@@ -240,6 +240,9 @@ public class PostListingActivity extends RefreshableActivity
 				subredditPinState,
 				subredditBlockedState);
 
+		if(fragment != null) {
+			fragment.onCreateOptionsMenu(menu);
+		}
 		return true;
 	}
 

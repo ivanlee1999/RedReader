@@ -154,7 +154,10 @@ internal class ReaderPane(
 						row.score?.let { append("   ↑ $it") }
 						if (thread == null || i == 0) {
 							val count = topic.replyCount
-							append("   ·   $count " + if (count == 1) "reply" else "replies")
+							val quantity = if (thread != null && !persist) R.plurals.eink_loaded_replies
+							else R.plurals.eink_replies
+							append("   ·   ")
+							append(resources.getQuantityString(quantity, count, count))
 						}
 					}
 				}

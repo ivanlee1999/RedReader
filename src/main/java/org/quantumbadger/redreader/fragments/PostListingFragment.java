@@ -23,6 +23,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -67,6 +68,7 @@ import org.quantumbadger.redreader.common.UriString;
 import org.quantumbadger.redreader.common.datastream.SeekableInputStream;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
+import org.quantumbadger.redreader.eink.LoadedReader;
 import org.quantumbadger.redreader.http.FailedRequestBody;
 import org.quantumbadger.redreader.image.GetImageInfoListener;
 import org.quantumbadger.redreader.image.ImageInfo;
@@ -520,6 +522,14 @@ public class PostListingFragment extends RRFragment
 		getActivity().runOnUiThread(() -> mPostListingManager.addPostListingHeader(view));
 	}
 
+
+	@Override
+	public void onCreateOptionsMenu(final Menu menu) {
+		menu.add(R.string.eink_feed).setOnMenuItemClickListener(item -> {
+			LoadedReader.showFeed(getActivity(), mPostListingManager.getAdapter(), this);
+			return true;
+		});
+	}
 
 	@Override
 	public void onPostSelected(final RedditPreparedPost post) {

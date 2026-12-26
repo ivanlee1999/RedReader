@@ -146,6 +146,13 @@ public class GroupedRecyclerViewAdapter extends RecyclerView.Adapter<RecyclerVie
 				+ " is too high");
 	}
 
+	/** Current adapter order, excluding filtered-out rows, without moving the preload window. */
+	public Collection<Item<?>> snapshotVisibleItems() {
+		final ArrayList<Item<?>> snapshot = new ArrayList<>();
+		getItemsInRange(0, Integer.MAX_VALUE, snapshot);
+		return snapshot;
+	}
+
 	private void getItemsInRange(
 			final int firstPosition,
 			final int lastPosition,

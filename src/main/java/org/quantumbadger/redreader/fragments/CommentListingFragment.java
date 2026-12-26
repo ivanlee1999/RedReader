@@ -60,6 +60,7 @@ import org.quantumbadger.redreader.common.RRThemeAttributes;
 import org.quantumbadger.redreader.common.TimestampBound;
 import org.quantumbadger.redreader.common.time.TimeDuration;
 import org.quantumbadger.redreader.common.time.TimestampUTC;
+import org.quantumbadger.redreader.eink.LoadedReader;
 import org.quantumbadger.redreader.reddit.CommentListingRequest;
 import org.quantumbadger.redreader.reddit.RedditCommentListItem;
 import org.quantumbadger.redreader.reddit.api.RedditAPICommentAction;
@@ -636,6 +637,7 @@ public class CommentListingFragment extends RRFragment
 		}
 
 		if(mUrlsToDownload.isEmpty()) {
+			getActivity().invalidateOptionsMenu();
 
 			if(mCommentListingManager.getCommentCount() == 0) {
 
@@ -693,6 +695,18 @@ public class CommentListingFragment extends RRFragment
 			reply.setIcon(R.drawable.ic_action_reply_dark);
 
 			OptionsMenuUtility.pruneMenu(getActivity(), menu, appbarItemsPrefs, true);
+		}
+
+		if(mPost != null && mUrlsToDownload.isEmpty()) {
+			menu.add(R.string.eink_thread).setOnMenuItemClickListener(item -> {
+				LoadedReader.showThread(
+						getActivity(),
+						mPost,
+						mSelfTextVisible,
+						mCommentListingManager.getAdapter(),
+						RedditChangeDataManager.getInstance(mUser));
+				return true;
+			});
 		}
 	}
 

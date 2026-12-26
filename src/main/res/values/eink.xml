@@ -8,4 +8,12 @@
 	<string name="eink_close">Close</string>
 	<string name="eink_settings">Reading settings</string>
 	<string name="eink_loading">Preparing pages…</string>
+	<plurals name="eink_loaded_replies">
+		<item quantity="one">%1$d visible reply</item>
+		<item quantity="other">%1$d visible replies</item>
+	</plurals>
+	<plurals name="eink_replies">
+		<item quantity="one">%1$d reply</item>
+		<item quantity="other">%1$d replies</item>
+	</plurals>
 </resources>
