@@ -69,7 +69,14 @@
             display: block; padding-block: 5px !important;
         }
         shreddit-comment[depth="0"], shreddit-feed article { border-top: 1px solid #888 !important; }
-        shreddit-comment > details > .comment-main-grid { break-before: avoid-column; }
+        shreddit-comment-tree > section {
+            box-sizing: border-box !important; padding-inline: 16px !important;
+        }
+        shreddit-comment > details > summary { break-inside: avoid-column; }
+        shreddit-comment > details > .comment-main-grid,
+        shreddit-comment > details > .comment-main-grid > div:first-child {
+            break-before: avoid-column;
+        }
         shreddit-comment [slot="actionRow"]:has(shreddit-comment-action-row) { min-height: 0 !important; }
         shreddit-comment shreddit-comment-action-row,
         shreddit-feed > hr { display: none !important; }
